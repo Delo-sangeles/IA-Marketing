@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Digital Content PoC | AI Content Generation</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#f0f3ff",
+                        "surface-container-highest": "#d5e3ff",
+                        "on-secondary-fixed": "#1a1a2e",
+                        "on-tertiary-container": "#f6fff6",
+                        "surface": "#f9f9ff",
+                        "on-error-container": "#93000a",
+                        "on-secondary-container": "#63627a",
+                        "surface-bright": "#f9f9ff",
+                        "tertiary": "#006a42",
+                        "surface-tint": "#b71d3f",
+                        "secondary-container": "#e2e0fc",
+                        "primary-fixed": "#ffdadb",
+                        "inverse-primary": "#ffb2b7",
+                        "tertiary-fixed-dim": "#67dc9f",
+                        "on-error": "#ffffff",
+                        "inverse-on-surface": "#ebf1ff",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#005232",
+                        "error": "#ba1a1a",
+                        "on-primary-container": "#fffbff",
+                        "background": "#f9f9ff",
+                        "on-secondary": "#ffffff",
+                        "surface-dim": "#c8dbff",
+                        "on-primary-fixed-variant": "#91002b",
+                        "secondary": "#5d5c74",
+                        "primary-fixed-dim": "#ffb2b7",
+                        "primary": "#b3193d",
+                        "surface-container-high": "#dee8ff",
+                        "on-surface-variant": "#5a4042",
+                        "surface-variant": "#d5e3ff",
+                        "tertiary-fixed": "#84f9ba",
+                        "on-primary": "#ffffff",
+                        "tertiary-container": "#008655",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#40000e",
+                        "on-tertiary-fixed": "#002111",
+                        "secondary-fixed": "#e2e0fc",
+                        "primary-container": "#d63653",
+                        "surface-container": "#e7eeff",
+                        "on-surface": "#001b3c",
+                        "on-secondary-fixed-variant": "#45455b",
+                        "on-background": "#001b3c",
+                        "outline-variant": "#e2bebf",
+                        "inverse-surface": "#09305c",
+                        "secondary-fixed-dim": "#c6c4df",
+                        "outline": "#8e7071",
+                        "brand-accent": "#e94560"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-max": "1280px",
+                        "stack-lg": "32px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "gutter": "24px",
+                        "section-padding-v": "120px"
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "headline-sm": ["Hanken Grotesk"],
+                        "display-lg": ["Hanken Grotesk"],
+                        "headline-md": ["Hanken Grotesk"],
+                        "body-md": ["Hanken Grotesk"],
+                        "label-mono": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-sm": ["24px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                        "display-lg": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "label-mono": ["14px", { "lineHeight": "1.5", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at top right, #1a1a2e, #000000);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<nav class="fixed top-0 w-full z-50 bg-background/80 dark:bg-background/80 backdrop-blur-xl flat no shadows h-20">
+<div class="flex justify-between items-center max-w-container-max mx-auto px-gutter h-full">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed" data-icon="bolt">bolt</span>
+<span class="font-headline-md text-headline-md-mobile md:font-headline-md md:text-headline-md font-bold text-primary dark:text-primary-fixed">Digital Content</span>
+</div>
+<div class="hidden md:flex items-center gap-stack-lg">
+<a class="text-on-surface dark:text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-medium" href="#problem">Problem</a>
+<a class="text-on-surface dark:text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-medium" href="#solution">Solution</a>
+<a class="text-on-surface dark:text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-medium" href="#benefits">Benefits</a>
+<div class="h-6 w-px bg-outline-variant/30"></div>
+<span class="font-label-mono text-label-mono text-primary font-bold">Team of 2</span>
+</div>
+<button class="md:hidden text-primary">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+</div>
+</nav>
+<!-- Hero Section -->
+<section class="hero-gradient text-white min-h-screen flex items-center relative overflow-hidden pt-20">
+<div class="absolute inset-0 opacity-20 pointer-events-none">
+<div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-accent/20 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary/10 rounded-full blur-[100px]"></div>
+</div>
+<div class="max-w-container-max mx-auto px-gutter w-full relative z-10 grid md:grid-cols-2 gap-stack-lg items-center">
+<div class="space-y-stack-md">
+<span class="font-label-mono text-label-mono text-brand-accent border border-brand-accent/30 px-3 py-1 rounded-full bg-brand-accent/5">PROOF OF CONCEPT 2025</span>
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg leading-tight">
+                    AI-Powered Automatic <br/>
+<span class="text-brand-accent">Content Generation</span> System
+                </h1>
+<p class="font-body-lg text-body-lg text-surface-variant/80 max-w-xl">
+                    A proof of concept for automating multi-platform publishing using LLMs, RAG and generative AI agents. Streamline your workflow from idea to post in seconds.
+                </p>
+<div class="flex gap-stack-md pt-stack-md">
+<a class="bg-brand-accent text-white px-8 py-4 rounded font-bold hover:opacity-90 transition-opacity flex items-center gap-2" href="#problem">
+                        Explore PoC <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</a>
+<a class="border border-white/20 px-8 py-4 rounded font-bold hover:bg-white/5 transition-all" href="#solution">
+                        The Solution
+                    </a>
+</div>
+</div>
+<div class="hidden md:block">
+<div class="relative group">
+<div class="absolute inset-0 bg-brand-accent/20 blur-xl group-hover:blur-2xl transition-all duration-500 rounded-xl"></div>
+<img alt="AI Content Visual" class="relative rounded-xl border border-white/10 shadow-2xl w-full h-[500px] object-cover" data-alt="A futuristic and highly detailed digital representation of an artificial neural network processing data streams into polished social media posts. The scene is set in a sleek, dark tech environment with high-contrast coral red accents glowing against deep obsidian surfaces. Luminescent particles float in the air, symbolizing data movement, while the overall mood is professional, high-performance, and sophisticated." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDePRDShYa_Iu5NZGNBlB0-85l02JQ87E5UrQ54FI-1f3TIIC6FpfctLVCvGQnQ4XJIz39Y4UuMDwCo1Er4tzJlPcZY6R2GIjfxHcOkoMxU6f3s5cvbtgQWOshXK5s2FFEH1oiykEgV1B3-LFHoBqNexcxyKuMeL5W1eZJhhqohG_IXCSC81hKPDqejzqSWu2_wTbodu2SoK-s0l1YFwRQCNUDwgMHD20ga8zES8Sus4U3Rk4-Ln8GnjQDsH2Y4vN-Nh_gic1rEsfQI"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: Problem -->
+<section class="bg-surface py-[120px]" id="problem">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="text-center max-w-3xl mx-auto mb-[80px] space-y-stack-sm">
+<span class="font-label-mono text-label-mono text-primary uppercase">The Challenge</span>
+<h2 class="font-headline-md text-headline-md md:text-headline-md text-on-surface">Content generation is broken</h2>
+<div class="w-16 h-1 bg-brand-accent mx-auto"></div>
+</div>
+<div class="grid md:grid-cols-2 gap-stack-lg">
+<div class="reveal p-stack-lg bg-white border border-outline-variant hover:border-brand-accent transition-all duration-300 rounded-lg group">
+<span class="material-symbols-outlined text-[40px] text-brand-accent mb-stack-md group-hover:scale-110 transition-transform" data-icon="schedule">schedule</span>
+<h3 class="font-headline-sm text-headline-sm mb-stack-sm">High time cost</h3>
+<p class="text-secondary font-body-md">Adapting content for each platform (Blog, Twitter, Instagram, LinkedIn) consumes many hours per week, diverting energy from actual creation.</p>
+</div>
+<div class="reveal p-stack-lg bg-white border border-outline-variant hover:border-brand-accent transition-all duration-300 rounded-lg group" style="transition-delay: 100ms;">
+<span class="material-symbols-outlined text-[40px] text-brand-accent mb-stack-md group-hover:scale-110 transition-transform" data-icon="payments">payments</span>
+<h3 class="font-headline-sm text-headline-sm mb-stack-sm">Uncertain costs</h3>
+<p class="text-secondary font-body-md">Existing SaaS tools are expensive before validating real business value, making experimentation risky for smaller teams or independent projects.</p>
+</div>
+<div class="reveal p-stack-lg bg-white border border-outline-variant hover:border-brand-accent transition-all duration-300 rounded-lg group" style="transition-delay: 200ms;">
+<span class="material-symbols-outlined text-[40px] text-brand-accent mb-stack-md group-hover:scale-110 transition-transform" data-icon="record_voice_over">record_voice_over</span>
+<h3 class="font-headline-sm text-headline-sm mb-stack-sm">Limited personalization</h3>
+<p class="text-secondary font-body-md">Generic tools don't adapt tone, audience and format to the brand voice, leading to repetitive and sterile content that fails to engage.</p>
+</div>
+<div class="reveal p-stack-lg bg-white border border-outline-variant hover:border-brand-accent transition-all duration-300 rounded-lg group" style="transition-delay: 300ms;">
+<span class="material-symbols-outlined text-[40px] text-brand-accent mb-stack-md group-hover:scale-110 transition-transform" data-icon="extension">extension</span>
+<h3 class="font-headline-sm text-headline-sm mb-stack-sm">Hard to extend</h3>
+<p class="text-secondary font-body-md">Adding new channels or content types requires rebuilding the solution from scratch in most rigid commercial platforms.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Solution -->
+<section class="bg-surface-container-low py-[120px]" id="solution">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="flex flex-col md:flex-row justify-between items-end mb-[80px] gap-stack-md">
+<div class="max-w-xl space-y-stack-sm text-left">
+<span class="font-label-mono text-label-mono text-primary uppercase">Our Approach</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Precision automation with LangChain</h2>
+</div>
+<div class="hidden md:block w-1/3 h-px bg-outline-variant mb-4"></div>
+</div>
+<div class="grid md:grid-cols-4 gap-6">
+<div class="reveal bg-white p-stack-md rounded-xl border border-outline-variant group hover:-translate-y-2 transition-transform duration-300">
+<div class="bg-surface-container-highest w-full aspect-square mb-stack-md rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-primary" data-icon="edit_note">edit_note</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-[20px] mb-2">Simple input form</h4>
+<p class="text-secondary text-sm">User defines topic, audience, tone and platform in a single, intuitive interface.</p>
+</div>
+<div class="reveal bg-white p-stack-md rounded-xl border border-outline-variant group hover:-translate-y-2 transition-transform duration-300" style="transition-delay: 100ms;">
+<div class="bg-surface-container-highest w-full aspect-square mb-stack-md rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-primary" data-icon="psychology">psychology</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-[20px] mb-2">AI text generation</h4>
+<p class="text-secondary text-sm">LangChain agents generate platform-optimized text using advanced prompt engineering.</p>
+</div>
+<div class="reveal bg-white p-stack-md rounded-xl border border-outline-variant group hover:-translate-y-2 transition-transform duration-300" style="transition-delay: 200ms;">
+<div class="bg-surface-container-highest w-full aspect-square mb-stack-md rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-primary" data-icon="image">image</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-[20px] mb-2">AI image generation</h4>
+<p class="text-secondary text-sm">Free APIs or local diffusion models create visually striking images to match your text.</p>
+</div>
+<div class="reveal bg-white p-stack-md rounded-xl border border-outline-variant group hover:-translate-y-2 transition-transform duration-300" style="transition-delay: 300ms;">
+<div class="bg-surface-container-highest w-full aspect-square mb-stack-md rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-primary" data-icon="database">database</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-[20px] mb-2">RAG memory</h4>
+<p class="text-secondary text-sm">ChromaDB vector database keeps brand tone consistent by referencing historical data.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Benefits -->
+<section class="bg-white py-[120px]" id="benefits">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="text-center mb-[80px]">
+<h2 class="font-headline-md text-headline-md text-on-surface">The PoC Advantage</h2>
+</div>
+<div class="grid lg:grid-cols-3 gap-stack-lg">
+<!-- Large Card 1 -->
+<div class="reveal flex flex-col h-full bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant hover:shadow-xl transition-all duration-500">
+<img alt="Cost Optimization" class="w-full h-48 object-cover" data-alt="A clean, professional infographic-style photograph of a modern workspace with a minimalist laptop displaying financial growth charts. The image uses a bright light-mode aesthetic with soft natural light, pristine white backgrounds, and a single vibrant red accent pen on the desk. The atmosphere is organized, efficient, and signifies high-value return on investment through technology." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBy4tYsCvSKippkX-7fCdycR7k8R0qLBv_Gmv5leBNtct3PvaIgxrVb7lVBHZzuxWZ-sPz4P2QNuXnmpt5ie5NB4c2z97GhEFkEd9XS0XPvSW_fk9Iy1XxNmex06YXcZswY8pKSfM_BmLWpDDrmeVQMc3LDAY42KlwdgaRww0m2QosFjpizR4yIywQQxyYWCrRXdYkhKfE0tBSEzLPRK9exmMj7j356Gy8gaPNtTaId18aKKmK1GPYGN3DM67L8yn5xfh7Ja95mwnyf"/>
+<div class="p-stack-lg flex-1 flex flex-col">
+<h3 class="font-headline-sm text-headline-sm mb-stack-sm text-primary">Minimum cost</h3>
+<p class="text-secondary mb-stack-md flex-1">Built on local models and free-tier APIs including Groq, Pollinations, ChromaDB, and Ollama to ensure zero overhead during development.</p>
+<ul class="space-y-2">
+<li class="flex items-center gap-2 text-sm text-on-surface font-medium">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="check_circle">check_circle</span>
+                                Zero SaaS Subscription Fees
+                            </li>
+<li class="flex items-center gap-2 text-sm text-on-surface font-medium">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="check_circle">check_circle</span>
+                                Local Infrastructure Ready
+                            </li>
+</ul>
+</div>
+</div>
+<!-- Large Card 2 -->
+<div class="reveal flex flex-col h-full bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant hover:shadow-xl transition-all duration-500" style="transition-delay: 150ms;">
+<img alt="Extensibility" class="w-full h-48 object-cover" data-alt="A detailed macro shot of a high-tech modular motherboard with clean, geometric circuit lines. The lighting is bright and airy, reflecting a modern laboratory or engineering studio. Deep coral-colored indicator lights glow subtly along the pathways, contrasting with the silver and white components. The image communicates modularity, architectural flexibility, and cutting-edge software design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMsc9RiX-D9Lp1pnozvdVWlICh5izVkPw281NJHkFLuTBZcKynb49JQD7fKmZk16b2yl8m7kY-Jn02sZQGrYp4DBvTH6t_zFRqskNj5Ll8O6bmGi7uRF-8PAIMERtPCO9scdLy1tRFY6Aa87hQAiCn6hJjaYQnhIS3E2R-W7NaM-uzxJLEnuFpjd-8c0ahfv43wEr3Y2pT9Hz_gJ0QaGmAIkrHYhiDQB1fGyYzRl_GySH92Yc7YtQOfn1EuqBSBhJ-McKhX3nNfGG2"/>
+<div class="p-stack-lg flex-1 flex flex-col">
+<h3 class="font-headline-sm text-headline-sm mb-stack-sm text-primary">Fully extensible</h3>
+<p class="text-secondary mb-stack-md flex-1">Our modular LangChain architecture allows you to plug in new LLMs, vector stores, or publication APIs without changing the core logic.</p>
+<ul class="space-y-2">
+<li class="flex items-center gap-2 text-sm text-on-surface font-medium">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="check_circle">check_circle</span>
+                                Multi-Agent Collaboration
+                            </li>
+<li class="flex items-center gap-2 text-sm text-on-surface font-medium">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="check_circle">check_circle</span>
+                                Custom Tool Integration
+                            </li>
+</ul>
+</div>
+</div>
+<!-- Large Card 3 -->
+<div class="reveal flex flex-col h-full bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant hover:shadow-xl transition-all duration-500" style="transition-delay: 300ms;">
+<img alt="Publish Ready" class="w-full h-48 object-cover" data-alt="A high-quality studio photograph of multiple premium smartphone and tablet screens floating in a synchronized formation. Each screen displays a unique, vibrant social media layout with cohesive typography and high-end imagery. The background is a soft, neutral grey with bright white key lighting and subtle red reflections. The mood is ready-for-market, professional, and visually compelling." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuGqnosDuL3uvwFEIu6jf5fMKhgPoX2KEPepmYJ2Vutlb_51WTFkV3rYXPhaX4kknq_MzAL6LRxnby_3ZdTUtM3rgiQLyGyTLXDiq-WWU6iKJlHP-Ad8DJtUSgDISDCv2sUJY-VfvlYO-MvTI9m41ZOcJd8V_UuteyaiCfKRm8tDT-WL_v3B6ALV9SjWu4q4lEztn0xnTXC37nt5zPfTcCcCsys17AXl1ao3TM-7sqcYtYm8xvdeMNMDtnfYkAFWrzMbEZbzBfn5aq"/>
+<div class="p-stack-lg flex-1 flex flex-col">
+<h3 class="font-headline-sm text-headline-sm mb-stack-sm text-primary">Ready to publish</h3>
+<p class="text-secondary mb-stack-md flex-1">Say goodbye to manual pairing. Every post is generated with high-context images and formatted text simultaneously.</p>
+<ul class="space-y-2">
+<li class="flex items-center gap-2 text-sm text-on-surface font-medium">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="check_circle">check_circle</span>
+                                Integrated Visuals &amp; Text
+                            </li>
+<li class="flex items-center gap-2 text-sm text-on-surface font-medium">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="check_circle">check_circle</span>
+                                Multi-Platform Templates
+                            </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="bg-surface dark:bg-surface-container-low w-full py-stack-lg border-t border-outline-variant dark:border-outline">
+<div class="max-w-container-max mx-auto px-gutter flex flex-col items-center gap-stack-md text-center">
+<span class="font-headline-sm text-primary font-bold">Digital Content</span>
+<div class="flex gap-stack-md">
+<a class="text-secondary hover:text-primary transition-all font-medium" href="#problem">Problem</a>
+<a class="text-secondary hover:text-primary transition-all font-medium" href="#solution">Solution</a>
+<a class="text-secondary hover:text-primary transition-all font-medium" href="#benefits">Benefits</a>
+</div>
+<p class="font-label-mono text-label-mono text-on-surface-variant">Built by a team of 2 · Digital Content PoC · 2025</p>
+</div>
+</footer>
+<script>
+        // Smooth scroll implementation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Active Link Highlighting
+        window.addEventListener('scroll', () => {
+            let current = "";
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('nav .hidden a');
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                if (link.getAttribute('href').includes(current) && current !== "") {
+                    link.classList.add('text-primary', 'border-b-2', 'border-primary');
+                    link.classList.remove('text-on-surface');
+                }
+            });
+        });
+    </script>
+</body></html>
